@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <style>
+      body{font-family:Arial,sans-serif;max-width:500px;margin:0 auto;padding:20px;background:#f0f8ff}
+      h1{text-align:center;color:#333}
+      .search{display:flex;gap:10px;margin:20px 0}
+      input{flex:1;padding:10px;border:1px solid #ddd;border-radius:5px}
+      button{padding:10px 15px;background:#4285f4;color:white;border:none;border-radius:5px;cursor:pointer}
+      .weather-card{background:white;border-radius:8px;padding:20px;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+      .weather-header{display:flex;justify-content:space-between;margin-bottom:15px}
+      .temp{font-size:2rem;font-weight:bold}
+      .error{color:red;text-align:center;margin:10px 0}
+    </style>
+    
+</head>
+<body>
+    <h1>Weather App</h1>
+    <div class="search">
+        <input type="text" id="city" placeholder="Enter city">
+        <button onclick="getWeather()">Search</button>
+    </div>
+    <div id="error" class="error"></div>
+    <div id="weather" class="weather-card"></div>
+    <script>
+    async function getWeather() {
+    const city = document.getElementById('city').value.trim();
+    if (!city) return showError("Enter a city");
+    try {
+        const res = await fetch(`https://wttr.in/${city}?format=j1`);
+        if (!res.ok) throw Error();
+        const { current_condition: [c], nearest_area: [{ areaName: [a], region: [r] }] } = await res.json();
+        document.getElementById('weather').innerHTML = `
+                    <div class="weather-header">
+                        <h2>${a.value}, ${r.value}</h2>
+                        <div class="temp">${c.temp_C}°C</div>
+                    </div>
+                    <p>Feels like: ${c.FeelsLikeC}°C</p>
+                    <p>Wind: ${c.windspeedKmph} km/h</p>`;
+        document.getElementById('error').textContent = '';
+    } catch { showError("City not found"); }
+}
+const showError = msg => {
+    document.getElementById('error').textContent = msg;
+    document.getElementById('weather').innerHTML = '';
+}
+window.onload = () => {
+    document.getElementById('city').value = 'New York';
+    getWeather();
+};
+document.getElementById('city').addEventListener('keypress', e => e.key === 'Enter' && getWeather());
+</script>
+</body>
+</html>
